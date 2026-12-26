@@ -1,0 +1,49 @@
+[project]
+name = "winphone-workspace"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["winphone-core", "winphone-android", "winphone-ios", "winphone-mcp", "winphone-cli"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+    "httpx",
+    "pyinstaller>=6.22.3",
+]  # httpx: FastAPI's TestClient only
+
+[tool.uv.workspace]
+members = ["packages/core", "packages/adapters/android", "packages/adapters/ios", "packages/mcp", "packages/cli"]
+
+[tool.uv.sources]
+winphone-core = { workspace = true }
+winphone-android = { workspace = true }
+winphone-ios = { workspace = true }
+winphone-mcp = { workspace = true }
+winphone-cli = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+markers = [
+    "android: needs a real Android phone (set WINPHONE_TEST_ANDROID=<serial>)",
+    "ios: needs a real iPhone (set WINPHONE_TEST_IOS=<udid>)",
+]
+# Starlette's own test client warns about its httpx backend; nothing in winphone uses it.
+filterwarnings = ["ignore:Using .httpx. with .starlette.testclient. is deprecated"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+
+[[tool.mypy.overrides]]
+module = ["adbutils", "adbutils.*", "uiautomator2", "uiautomator2.*"]
+ignore_missing_imports = true
